@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Background: deep blue rounded square -->
+  <rect width="512" height="512" rx="112" fill="#1d4ed8"/>
+
+  <!-- Subtle gradient overlay -->
+  <rect width="512" height="512" rx="112" fill="url(#grad)"/>
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Running figure — clean geometric style -->
+  <!-- Head -->
+  <circle cx="310" cy="118" r="34" fill="#ffffff"/>
+
+  <!-- Body torso -->
+  <line x1="310" y1="152" x2="285" y2="240" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+
+  <!-- Left arm (pumping forward) -->
+  <line x1="300" y1="175" x2="230" y2="210" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+  <!-- Left forearm -->
+  <line x1="230" y1="210" x2="255" y2="250" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Right arm (swinging back) -->
+  <line x1="295" y1="185" x2="360" y2="215" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+  <!-- Right forearm -->
+  <line x1="360" y1="215" x2="340" y2="255" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Left leg (forward stride) -->
+  <line x1="285" y1="240" x2="230" y2="320" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Left lower leg -->
+  <line x1="230" y1="320" x2="190" y2="390" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Left foot -->
+  <line x1="190" y1="390" x2="148" y2="395" stroke="#ffffff" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Right leg (back push-off) -->
+  <line x1="285" y1="240" x2="340" y2="310" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+  <!-- Right lower leg (bent) -->
+  <line x1="340" y1="310" x2="375" y2="265" stroke="#ffffff" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- "26.2" text at bottom -->
+  <text
+    x="256"
+    y="470"
+    font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif"
+    font-size="88"
+    font-weight="900"
+    fill="#ffffff"
+    text-anchor="middle"
+    letter-spacing="-2"
+    opacity="1"
+  >26.2</text>
+
+  <!-- Subtle bottom accent line under text -->
+  <rect x="156" y="480" width="200" height="5" rx="3" fill="#ffffff" opacity="0.3"/>
+</svg>

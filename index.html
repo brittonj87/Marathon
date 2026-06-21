@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#ffffff"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Marathon"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Marathon Trainer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap');
+
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --border: #e2e4eb;
+  --accent: #2563eb;
+  --accent2: #0891b2;
+  --text: #111827;
+  --muted: #6b7280;
+  --danger: #ef4444;
+  --success: #16a34a;
+  --orange: #ea580c;
+  --purple: #7c3aed;
+  --font-d: 'Space Grotesk', sans-serif;
+  --font-b: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-b); overflow: hidden; }
+::-webkit-scrollbar { display: none; }
+
+/* NAV - now at top */
+.top-bar { position: fixed; top: 0; left: 0; right: 0; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: 0 1px 6px rgba(0,0,0,0.05); z-index: 100; }
+.top-bar-row1 { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0; }
+.top-bar h1 { font-family: var(--font-d); font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--text); }
+.top-bar h1 span { color: var(--accent); }
+.top-sub { font-size: 11px; color: var(--muted); font-weight: 500; }
+.nav { display: flex; padding: 0 8px; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 10px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); font-family: var(--font-b); font-size: 11px; font-weight: 600; cursor: pointer; transition: color 0.2s, border-color 0.2s; }
+.nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* SCREENS */
+.screen { position: fixed; inset: 0; top: 90px; bottom: 0; overflow-y: auto; display: none; padding: 16px; }
+.screen.active { display: block; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.card-label { font-size: 10px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+/* BUTTONS */
+.btn { background: var(--accent); color: #ffffff; border: none; border-radius: 10px; padding: 10px 18px; font-family: var(--font-d); font-weight: 700; font-size: 13px; cursor: pointer; transition: opacity 0.15s; }
+.btn:active { opacity: 0.85; }
+.btn.sec { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn.full { width: 100%; padding: 14px; font-size: 15px; }
+.btn.sm { padding: 6px 14px; font-size: 12px; border-radius: 8px; }
+
+/* FORM */
+.form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; display: block; }
+.form-input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 12px; font-family: var(--font-b); font-size: 15px; }
+.form-input:focus { outline: none; border-color: var(--accent); }
+input[type="date"] { color-scheme: light; }
+.form-group { margin-bottom: 14px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* COUNTDOWN */
+.countdown-hero { background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 60%, #1d4ed8 100%); border: none; border-radius: 20px; padding: 24px 16px; margin-bottom: 12px; text-align: center; position: relative; overflow: hidden; }
+.countdown-hero::before { content:''; position:absolute; top:-30px; right:-30px; width:140px; height:140px; background:rgba(255,255,255,0.07); border-radius:50%; }
+.cd-big { font-family: var(--font-d); font-size: 76px; font-weight: 700; line-height: 1; color: #ffffff; letter-spacing: -4px; }
+.cd-unit { font-size: 12px; color: rgba(255,255,255,0.7); font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; margin-top: 4px; }
+.cd-date { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 10px; font-weight: 500; }
+.cd-week { display: inline-block; margin-top: 8px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 4px 14px; font-size: 12px; color: #ffffff; font-weight: 600; }
+
+/* STATS GRID */
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.stat-val { font-family: var(--font-d); font-size: 28px; font-weight: 700; line-height: 1; }
+.stat-lbl { font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; margin-top: 4px; }
+
+/* PROGRESS BAR */
+.prog-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; height: 8px; overflow: hidden; margin-top: 8px; }
+.prog-fill { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.5s ease; }
+.prog-fill.orange { background: linear-gradient(90deg, var(--orange), #f59e0b); }
+
+/* WEEK PLAN */
+.week-nav-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.week-nav-row .wlabel { font-family: var(--font-d); font-size: 16px; font-weight: 700; }
+.week-nav-btns { display: flex; gap: 6px; }
+.week-nav-btns button { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; width: 34px; height: 34px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+/* WEEKLY MILE GOAL BANNER */
+.week-goal-banner { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+.wgb-left { }
+.wgb-miles { font-family: var(--font-d); font-size: 32px; font-weight: 700; color: var(--accent); line-height: 1; }
+.wgb-lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+.wgb-logged { font-size: 13px; color: var(--text); margin-top: 6px; }
+.wgb-logged span { color: var(--accent2); font-weight: 700; font-family: var(--font-d); }
+
+/* CHECKBOXES (Workouts) */
+.workout-checks { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.wcheck { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; cursor: pointer; transition: border-color 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+.wcheck.done { border-color: #86efac; background: #f0fdf4; }
+.wcheck-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; transition: all 0.2s; }
+.wcheck.done .wcheck-box { background: var(--success); border-color: var(--success); color: white; }
+.wcheck-info { flex: 1; }
+.wcheck-title { font-size: 14px; font-weight: 600; }
+.wcheck-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.wcheck-badge { font-size: 18px; }
+
+/* LOG MILES (inline in week) */
+.log-miles-row { display: flex; gap: 8px; align-items: center; }
+.log-miles-row input { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; color: var(--text); padding: 10px 12px; font-size: 15px; font-family: var(--font-b); }
+.log-miles-row input:focus { outline: none; border-color: var(--accent); }
+
+/* RUN LOG LIST */
+.run-item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.run-item:last-child { border-bottom: none; }
+.run-dot { width: 38px; height: 38px; border-radius: 10px; background: #e0f2fe; border: 1px solid #bae6fd; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.run-info { flex: 1; }
+.run-title { font-size: 13px; font-weight: 600; }
+.run-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.run-dist { font-family: var(--font-d); font-size: 16px; font-weight: 700; color: var(--accent2); flex-shrink: 0; }
+.run-del { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 4px 6px; flex-shrink: 0; }
+
+/* SECTION TITLE */
+.sec-title { font-family: var(--font-d); font-size: 12px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+/* PHASE TAG */
+.phase-tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 8px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px); background: var(--success); color: #ffffff; padding: 10px 20px; border-radius: 20px; font-size: 13px; font-weight: 700; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999; white-space: nowrap; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* EMPTY */
+.empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+.empty-icon { font-size: 42px; margin-bottom: 12px; }
+.empty p { font-size: 14px; line-height: 1.6; }
+
+/* PACE ZONES */
+.zone-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.zone-row:last-child { border-bottom: none; }
+.zone-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.zone-name { font-size: 13px; font-weight: 600; flex: 1; }
+.zone-pace { font-family: var(--font-d); font-size: 13px; color: var(--muted); }
+
+/* CHIPS */
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer; }
+.chip.active { background: #eff6ff; color: var(--accent); border-color: #93c5fd; }
+
+textarea.form-input { min-height: 72px; resize: none; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-row1">
+    <h1>26.<span>2</span></h1>
+    <div class="top-sub" id="topSub">Marathon Trainer</div>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="go('home',this)">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </button>
+    <button class="nav-btn" onclick="go('plan',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Plan
+    </button>
+    <button class="nav-btn" onclick="go('hist',this)">
+      <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      History
+    </button>
+  </nav>
+</div>
+
+<!-- ═══════════════ HOME SCREEN ═══════════════ -->
+<div class="screen active" id="screen-home">
+
+  <!-- Countdown -->
+  <div class="countdown-hero">
+    <div class="card-label">Race Day Countdown</div>
+    <div class="cd-big" id="cdDays">—</div>
+    <div class="cd-unit">days to go</div>
+    <div id="cdRaceName" style="font-size:16px;font-weight:700;font-family:var(--font-d);color:#ffffff;margin-top:10px;display:none"></div>
+    <div class="cd-date" id="cdDate">Enter your race below</div>
+    <div class="cd-week" id="cdWeek" style="display:none"></div>
+  </div>
+
+  <!-- Set race date -->
+  <div class="card">
+    <div class="card-label">Your Race</div>
+    <div class="form-group">
+      <label class="form-label">Race Name</label>
+      <input class="form-input" type="text" id="raceNameInput" placeholder="e.g. Chicago Marathon"/>
+    </div>
+    <div class="form-group" style="margin-bottom:8px">
+      <label class="form-label">Race Date</label>
+      <input class="form-input" type="date" id="raceDateInput"/>
+    </div>
+    <button class="btn full" onclick="saveRaceDate()">Save Race</button>
+  </div>
+
+  <!-- Total miles goal + progress -->
+  <div class="card">
+    <div class="card-label">Training Miles Goal</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+      <input class="form-input" type="number" id="mileGoalInput" placeholder="e.g. 500" min="1" style="flex:1"/>
+      <button class="btn" onclick="saveMileGoal()">Set</button>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+      <span style="color:var(--muted)">Total logged miles</span>
+      <span style="font-family:var(--font-d);font-weight:700"><span id="totalLogged" style="color:var(--accent2)">0</span> / <span id="totalGoal" style="color:var(--muted)">—</span> mi</span>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="mileProgBar" style="width:0%"></div></div>
+    <div style="text-align:right;font-size:11px;color:var(--muted);margin-top:5px"><span id="mileProgPct">0%</span> of goal</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent)" id="statRuns">0</div>
+      <div class="stat-lbl">Runs Logged</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent2)" id="statMiles">0.0</div>
+      <div class="stat-lbl">Total Miles</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--success)" id="statLong">0</div>
+      <div class="stat-lbl">Long Runs Done</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--orange)" id="statWeeksLeft">—</div>
+      <div class="stat-lbl">Weeks to Race</div>
+    </div>
+  </div>
+
+  <!-- Target marathon time + pace zones -->
+  <div class="card">
+    <div class="card-label">Target Marathon Time</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
+      <div style="display:flex;align-items:center;gap:4px;flex:1;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+        <input type="number" id="goalHr" min="2" max="9" placeholder="3" style="width:32px;background:none;border:none;color:var(--text);font-size:18px;font-family:var(--font-d);font-weight:700;text-align:center;outline:none;"/>
+        <span style="color:var(--muted);font-weight:700;font-size:16px">h</span>
+        <input type="number" id="goalMin" min="0" max="59" placeholder="45" style="width:36px;background:none;border:none;color:var(--text);font-size:18px;font-family:var(--font-d);font-weight:700;text-align:center;outline:none;"/>
+        <span style="color:var(--muted);font-weight:700;font-size:16px">m</span>
+      </div>
+      <button class="btn" onclick="saveGoalTime()">Set</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Enter your goal finish time (e.g. 3h 45m)</div>
+    <div id="derivedPace" style="font-size:12px;color:var(--accent);font-weight:700;font-family:var(--font-d);margin-bottom:12px;min-height:16px"></div>
+    <div id="paceZones">
+      <div class="zone-row"><div class="zone-dot" style="background:#16a34a"></div><div class="zone-name">Easy / Recovery</div><div class="zone-pace" id="z-easy">—</div></div>
+      <div class="zone-row"><div class="zone-dot" style="background:#0891b2"></div><div class="zone-name">Long Run</div><div class="zone-pace" id="z-long">—</div></div>
+      <div class="zone-row"><div class="zone-dot" style="background:#2563eb"></div><div class="zone-name">Marathon Pace</div><div class="zone-pace" id="z-mp">—</div></div>
+      <div class="zone-row"><div class="zone-dot" style="background:#ea580c"></div><div class="zone-name">Tempo</div><div class="zone-pace" id="z-tempo">—</div></div>
+      <div class="zone-row"><div class="zone-dot" style="background:#ef4444"></div><div class="zone-name">Intervals / VO2</div><div class="zone-pace" id="z-vo2">—</div></div>
+    </div>
+  </div>
+
+</div><!-- /home -->
+
+<!-- ═══════════════ PLAN SCREEN ═══════════════ -->
+<div class="screen" id="screen-plan">
+
+  <div id="planNoDate" class="empty" style="display:none">
+    <div class="empty-icon">📅</div>
+    <p>Set your race date on the Home tab to generate your training plan.</p>
+  </div>
+
+  <div id="planContent">
+    <div class="week-nav-row">
+      <div>
+        <div class="wlabel" id="planWeekLabel">Week 1</div>
+        <div id="planWeekDate" style="font-size:12px;color:var(--muted);font-weight:500;margin-top:2px"></div>
+      </div>
+      <div class="week-nav-btns">
+        <button onclick="changeWeek(-1)">‹</button>
+        <button onclick="changeWeek(1)">›</button>
+      </div>
+    </div>
+
+    <!-- Phase + weekly goal -->
+    <div class="week-goal-banner">
+      <div class="wgb-left">
+        <div class="wgb-miles" id="wkGoalMi">—</div>
+        <div class="wgb-lbl">Miles goal this week</div>
+        <div class="wgb-logged">Logged: <span id="wkLoggedMi">0</span> mi</div>
+      </div>
+      <div style="text-align:right">
+        <div class="phase-tag" id="phaseTag"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">Long run Sat:</div>
+        <div style="font-family:var(--font-d);font-size:18px;font-weight:700;color:var(--orange)" id="wkLongRun">—</div>
+      </div>
+    </div>
+
+    <!-- Week progress -->
+    <div class="card" style="padding:12px 16px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px;">
+        <span style="color:var(--muted)">Weekly miles progress</span>
+        <span id="wkProgPct" style="font-weight:600;color:var(--accent)">0%</span>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill orange" id="wkProgBar" style="width:0%"></div></div>
+    </div>
+
+    <!-- Designated workouts to check off -->
+    <div class="sec-title">This Week's Workouts</div>
+    <div class="workout-checks" id="workoutChecks"></div>
+
+    <!-- Log miles for this week -->
+    <div class="sec-title" style="margin-top:4px">Log Miles</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Run Type</label>
+        <div class="chip-row" id="logTypeChips">
+          <div class="chip active" onclick="pickChip(this)">Easy</div>
+          <div class="chip" onclick="pickChip(this)">Tempo</div>
+          <div class="chip" onclick="pickChip(this)">Hill Run</div>
+          <div class="chip" onclick="pickChip(this)">Long Run</div>
+          <div class="chip" onclick="pickChip(this)">Recovery</div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="form-group">
+          <label class="form-label">Miles</label>
+          <input class="form-input" type="number" id="logMi" placeholder="0.0" step="0.1" min="0"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Time (min)</label>
+          <input class="form-input" type="number" id="logMin" placeholder="0" min="0"/>
+        </div>
+      </div>
+      <button class="btn full" onclick="logRun()">Add to This Week</button>
+    </div>
+
+    <!-- This week's runs -->
+    <div class="sec-title">Runs This Week</div>
+    <div class="card" id="weekRunList"><div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">No runs logged yet this week</div></div>
+
+  </div><!-- /planContent -->
+</div><!-- /plan -->
+
+<!-- ═══════════════ HISTORY SCREEN ═══════════════ -->
+<div class="screen" id="screen-hist">
+  <div class="sec-title">All Runs</div>
+  <div id="histList"></div>
+</div>
+
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────
+let S = JSON.parse(localStorage.getItem('mara_v2') || '{}');
+if (!S.runs)       S.runs = [];         // [{id,week,type,mi,min,date}]
+if (!S.checks)     S.checks = {};       // {"wN_hill":true, "wN_tempo":true, "wN_long":true}
+if (!S.viewWeek)   S.viewWeek = 1;
+
+function save() { localStorage.setItem('mara_v2', JSON.stringify(S)); }
+
+// ─── PACE ZONES ──────────────────────────────────────────────────────
+function saveGoalTime() {
+  const h = parseInt(document.getElementById('goalHr').value);
+  const m = parseInt(document.getElementById('goalMin').value);
+  if (isNaN(h) || isNaN(m) || h < 2 || m < 0 || m > 59) {
+    toast('Enter a valid time (e.g. 3h 45m)', 'var(--danger)'); return;
+  }
+  S.goalTimeSecs = h * 3600 + m * 60;
+  save();
+  renderPaceZones();
+  const mp = S.goalTimeSecs / 26.2188;
+  toast(`Goal: ${h}h ${m}m → ${fmt(mp)}/mi 🎯`);
+}
+
+function fmt(secs) {
+  secs = Math.max(60, secs);
+  const m = Math.floor(secs / 60), s = Math.round(secs % 60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function renderPaceZones() {
+  if (!S.goalTimeSecs) return;
+
+  // Marathon pace in sec/mile (26.2188 miles)
+  const mp = S.goalTimeSecs / 26.2188;
+
+  // Restore inputs
+  document.getElementById('goalHr').value = Math.floor(S.goalTimeSecs / 3600);
+  document.getElementById('goalMin').value = Math.floor((S.goalTimeSecs % 3600) / 60);
+
+  // Show derived marathon pace
+  document.getElementById('derivedPace').textContent = `Marathon pace: ${fmt(mp)} /mi`;
+
+  // Zone ranges — offsets from MP in seconds per mile
+  // Easy:      MP × 1.20 – MP × 1.25  (~20–25% slower)
+  // Long Run:  MP × 1.10 – MP × 1.15  (~10–15% slower)
+  // MP:        MP × 0.99 – MP × 1.01  (±1%, tight goal band)
+  // Tempo:     MP × 0.91 – MP × 0.94  (6–9% faster)
+  // VO2 Max:   MP × 0.83 – MP × 0.87  (13–17% faster)
+  const zones = [
+    { id: 'z-easy',  lo: mp * 1.20, hi: mp * 1.25 },
+    { id: 'z-long',  lo: mp * 1.10, hi: mp * 1.15 },
+    { id: 'z-mp',    lo: mp * 0.99, hi: mp * 1.01 },
+    { id: 'z-tempo', lo: mp * 0.91, hi: mp * 0.94 },
+    { id: 'z-vo2',   lo: mp * 0.83, hi: mp * 0.87 },
+  ];
+
+  zones.forEach(z => {
+    const el = document.getElementById(z.id);
+    if (el) el.textContent = `${fmt(z.lo)} – ${fmt(z.hi)}`;
+  });
+}
+
+// ─── PLAN ENGINE ─────────────────────────────────────────────────────
+// Given race date → compute # weeks, weekly mile targets, long run distances
+function computePlan(raceDateStr) {
+  const race = new Date(raceDateStr + 'T12:00:00');
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // Find the upcoming Monday as week 1 start
+  const dow = today.getDay(); // 0=Sun
+  const daysToMon = dow === 0 ? 1 : (8 - dow) % 7 || 7;
+  const w1Start = new Date(today);
+  // If today is Mon–Fri, start this Monday (back-calculate)
+  const daysSinceMon = dow === 0 ? 6 : dow - 1;
+  w1Start.setDate(today.getDate() - daysSinceMon);
+
+  // Total weeks until race
+  const msPerWeek = 7 * 24 * 3600 * 1000;
+  const totalWeeks = Math.max(1, Math.round((race - w1Start) / msPerWeek));
+
+  // Which week are we currently in?
+  const currentWeek = Math.max(1, Math.min(totalWeeks, Math.floor((today - w1Start) / msPerWeek) + 1));
+
+  // Build weekly schedules
+  // Weeks count from the END for phase assignment:
+  //   weeksLeft=0 → Race Week (last week, contains race day Sunday)
+  //   weeksLeft=1 → Taper 2
+  //   weeksLeft=2 → Taper 1
+  //   everything else uses % of non-taper weeks
+  const weeks = [];
+  for (let w = 1; w <= totalWeeks; w++) {
+    const weeksLeft = totalWeeks - w; // 0 = race week, 1 = week before, etc.
+    const trainingWeeks = totalWeeks - 3; // weeks before taper begins
+    const pctThrough = trainingWeeks > 0 ? Math.min(1, (w - 1) / trainingWeeks) : 1;
+    let phase, milePct, longRunMi;
+
+    if (weeksLeft === 0) {
+      // Race week — very low volume
+      phase = 'Race Week';
+      milePct = 0.18;
+    } else if (weeksLeft === 1) {
+      // Taper week 2
+      phase = 'Taper';
+      milePct = 0.42;
+    } else if (weeksLeft === 2) {
+      // Taper week 1
+      phase = 'Taper';
+      milePct = 0.60;
+    } else {
+      // Normal training weeks — scale by pctThrough of non-taper period
+      if (pctThrough <= 0.28) {
+        phase = 'Base Building';
+        milePct = 0.55 + (pctThrough / 0.28) * 0.15; // 55–70%
+      } else if (pctThrough <= 0.60) {
+        phase = 'Build Phase';
+        milePct = 0.70 + ((pctThrough - 0.28) / 0.32) * 0.20; // 70–90%
+      } else {
+        phase = 'Peak Training';
+        milePct = 0.88 + ((pctThrough - 0.60) / 0.40) * 0.12; // 88–100%
+      }
+      // Cutback every 4th training week
+      const isCutbackCheck = (w % 4 === 0) && weeksLeft > 2;
+      if (isCutbackCheck) { milePct *= 0.75; phase = 'Recovery Week'; }
+    }
+
+    // Cutback flag for long run scaling
+    const isCutback = phase === 'Recovery Week';
+
+    // Peak weekly miles for advanced: ~50 miles/week max
+    const peakMiles = 50;
+    const weeklyGoal = Math.round(peakMiles * milePct);
+
+    // Long run by weeks-from-end logic
+    if (weeksLeft === 0) {
+      longRunMi = 26; // race day
+    } else if (weeksLeft === 1) {
+      longRunMi = 8;  // taper 2
+    } else if (weeksLeft === 2) {
+      longRunMi = 14; // taper 1
+    } else if (pctThrough <= 0.28) {
+      longRunMi = 12 + Math.round((pctThrough / 0.28) * 4); // 12–16
+    } else if (pctThrough <= 0.60) {
+      longRunMi = 16 + Math.round(((pctThrough - 0.28) / 0.32) * 4); // 16–20
+    } else {
+      longRunMi = 20 + (w % 3 === 0 ? 2 : 0); // 20 or 22
+    }
+
+    if (isCutback) longRunMi = Math.round(longRunMi * 0.70);
+    longRunMi = Math.max(4, Math.min(26, longRunMi));
+
+    // Saturday date for this week
+    const wkStart = new Date(w1Start);
+    wkStart.setDate(w1Start.getDate() + (w - 1) * 7);
+    const saturday = new Date(wkStart);
+    saturday.setDate(wkStart.getDate() + 5);
+
+    weeks.push({ w, phase, weeklyGoal, longRunMi, saturday, isCutback });
+  }
+
+  return { totalWeeks, currentWeek, w1Start, race, weeks };
+}
+
+function getPlan() {
+  if (!S.raceDate) return null;
+  return computePlan(S.raceDate);
+}
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────
+function go(name, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'plan') renderPlan();
+  if (name === 'hist') renderHist();
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────
+function toast(msg, col) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = col || 'var(--success)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ─── HOME ─────────────────────────────────────────────────────────────
+function saveRaceDate() {
+  const v = document.getElementById('raceDateInput').value;
+  const name = document.getElementById('raceNameInput').value.trim();
+  if (!v) { toast('Pick a date first', 'var(--danger)'); return; }
+  S.raceDate = v;
+  S.raceName = name;
+  const plan = getPlan();
+  S.viewWeek = plan ? plan.currentWeek : 1;
+  save();
+  renderHome();
+  toast(name ? `${name} saved! 🏁` : 'Race date saved! 🏁');
+}
+
+function saveMileGoal() {
+  const v = parseInt(document.getElementById('mileGoalInput').value);
+  if (!v || v < 1) { toast('Enter a valid goal', 'var(--danger)'); return; }
+  S.mileGoal = v;
+  save();
+  renderHome();
+  toast(`Goal set: ${v} miles 🎯`);
+}
+
+function renderHome() {
+  const plan = getPlan();
+  const runs = S.runs || [];
+  const totalMi = runs.reduce((a, r) => a + (parseFloat(r.mi) || 0), 0);
+
+  // Countdown
+  if (S.raceDate) {
+    const race = new Date(S.raceDate + 'T12:00:00');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.ceil((race - today) / (1000*60*60*24));
+    document.getElementById('cdDays').textContent = Math.max(0, diff);
+    document.getElementById('cdDate').textContent = race.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    document.getElementById('raceDateInput').value = S.raceDate;
+    // Race name
+    const nameEl = document.getElementById('cdRaceName');
+    if (S.raceName) {
+      nameEl.textContent = S.raceName;
+      nameEl.style.display = '';
+      document.getElementById('raceNameInput').value = S.raceName;
+    } else {
+      nameEl.style.display = 'none';
+    }
+    if (plan) {
+      const cw = document.getElementById('cdWeek');
+      cw.style.display = '';
+      cw.textContent = `Week ${plan.currentWeek} of ${plan.totalWeeks}`;
+      document.getElementById('statWeeksLeft').textContent = Math.max(0, plan.totalWeeks - plan.currentWeek + 1);
+    }
+    document.getElementById('topSub').textContent = S.raceName || `${Math.max(0, diff)} days to race`;
+  }
+
+  // Mile goal progress
+  document.getElementById('totalLogged').textContent = totalMi.toFixed(1);
+  if (S.mileGoal) {
+    document.getElementById('mileGoalInput').value = S.mileGoal;
+    document.getElementById('totalGoal').textContent = S.mileGoal;
+    const pct = Math.min(100, Math.round((totalMi / S.mileGoal) * 100));
+    document.getElementById('mileProgBar').style.width = pct + '%';
+    document.getElementById('mileProgPct').textContent = pct + '%';
+  } else {
+    document.getElementById('totalGoal').textContent = '—';
+    document.getElementById('mileProgBar').style.width = '0%';
+    document.getElementById('mileProgPct').textContent = '0%';
+  }
+
+  // Stats
+  document.getElementById('statRuns').textContent = runs.length;
+  document.getElementById('statMiles').textContent = totalMi.toFixed(1);
+  const longRuns = runs.filter(r => r.type === 'Long Run').length;
+  document.getElementById('statLong').textContent = longRuns;
+
+  renderPaceZones();
+}
+
+// ─── PLAN ─────────────────────────────────────────────────────────────
+function renderPlan() {
+  const plan = getPlan();
+  if (!plan) {
+    document.getElementById('planNoDate').style.display = '';
+    document.getElementById('planContent').style.display = 'none';
+    return;
+  }
+  document.getElementById('planNoDate').style.display = 'none';
+  document.getElementById('planContent').style.display = '';
+
+  const w = Math.max(1, Math.min(plan.totalWeeks, S.viewWeek || plan.currentWeek));
+  S.viewWeek = w;
+  const wk = plan.weeks[w - 1];
+
+  document.getElementById('planWeekLabel').textContent = `Week ${w} of ${plan.totalWeeks}${w === plan.currentWeek ? ' · Current' : ''}`;
+
+  // Week start date (Monday)
+  const wkStart = new Date(plan.w1Start);
+  wkStart.setDate(plan.w1Start.getDate() + (w - 1) * 7);
+  document.getElementById('planWeekDate').textContent = wkStart.toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+  // Phase tag
+  const phaseColors = {
+    'Base Building': '#0891b2',
+    'Build Phase': '#2563eb',
+    'Peak Training': '#7c3aed',
+    'Recovery Week': '#16a34a',
+    'Taper': '#ea580c',
+    'Race Week': '#ef4444',
+  };
+  const ptag = document.getElementById('phaseTag');
+  const pc = phaseColors[wk.phase] || '#888';
+  ptag.textContent = wk.phase;
+  ptag.style.background = pc + '18';
+  ptag.style.color = pc;
+  ptag.style.border = `1px solid ${pc}44`;
+
+  // Weekly goal
+  document.getElementById('wkGoalMi').textContent = wk.weeklyGoal;
+  document.getElementById('wkLongRun').textContent = wk.longRunMi + ' mi';
+
+  // Logged miles for this week
+  const weekRuns = (S.runs || []).filter(r => r.week === w);
+  const loggedMi = weekRuns.reduce((a, r) => a + (parseFloat(r.mi) || 0), 0);
+  document.getElementById('wkLoggedMi').textContent = loggedMi.toFixed(1);
+  const wpct = Math.min(100, Math.round((loggedMi / wk.weeklyGoal) * 100));
+  document.getElementById('wkProgBar').style.width = wpct + '%';
+  document.getElementById('wkProgPct').textContent = wpct + '%';
+
+  // Workout checkboxes
+  const checks = [
+    { key: `w${w}_long`, icon: '🏃', title: 'Saturday Long Run', sub: `${wk.longRunMi} miles — Saturday`, color: 'var(--orange)' },
+    { key: `w${w}_hill`, icon: '⛰️', title: 'Hill Run', sub: 'Any day this week', color: 'var(--accent2)' },
+    { key: `w${w}_tempo`, icon: '⚡', title: 'Tempo Run', sub: 'Any day this week', color: 'var(--accent)' },
+  ];
+  document.getElementById('workoutChecks').innerHTML = checks.map(c => {
+    const done = !!S.checks[c.key];
+    return `<div class="wcheck${done?' done':''}" onclick="toggleCheck('${c.key}')">
+      <div class="wcheck-box">${done ? '✓' : ''}</div>
+      <div class="wcheck-info">
+        <div class="wcheck-title" style="color:${done?'var(--success)':c.color}">${c.title}</div>
+        <div class="wcheck-sub">${c.sub}</div>
+      </div>
+      <div class="wcheck-badge">${c.icon}</div>
+    </div>`;
+  }).join('');
+
+  // Runs this week
+  renderWeekRuns(w);
+}
+
+function toggleCheck(key) {
+  S.checks[key] = !S.checks[key];
+  save();
+  renderPlan();
+  if (S.checks[key]) toast('Workout done! 💪');
+}
+
+function changeWeek(dir) {
+  const plan = getPlan();
+  if (!plan) return;
+  S.viewWeek = Math.max(1, Math.min(plan.totalWeeks, (S.viewWeek || 1) + dir));
+  save();
+  renderPlan();
+}
+
+// ─── LOG RUN ─────────────────────────────────────────────────────────
+function pickChip(el) {
+  document.querySelectorAll('#logTypeChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function logRun() {
+  const mi = parseFloat(document.getElementById('logMi').value);
+  const min = parseInt(document.getElementById('logMin').value) || 0;
+  const type = document.querySelector('#logTypeChips .chip.active')?.textContent || 'Easy';
+  const w = S.viewWeek || 1;
+
+  if (!mi || mi <= 0) { toast('Enter miles', 'var(--danger)'); return; }
+
+  const run = { id: Date.now(), week: w, type, mi, min, date: new Date().toISOString().split('T')[0] };
+  S.runs.unshift(run);
+  save();
+
+  document.getElementById('logMi').value = '';
+  document.getElementById('logMin').value = '';
+
+  renderPlan();
+  renderHome();
+  toast(`${mi} mi logged! 🏃`);
+}
+
+function deleteRun(id) {
+  S.runs = S.runs.filter(r => r.id !== id);
+  save();
+  renderPlan();
+  renderHome();
+  renderHist();
+  toast('Run removed', 'var(--muted)');
+}
+
+function renderWeekRuns(w) {
+  const runs = (S.runs || []).filter(r => r.week === w);
+  const el = document.getElementById('weekRunList');
+  if (!runs.length) {
+    el.innerHTML = `<div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">No runs logged yet this week</div>`;
+    return;
+  }
+  const typeEmoji = { Easy:'🟢', Tempo:'🟡', 'Hill Run':'⛰️', 'Long Run':'🔵', Recovery:'🟣' };
+  el.innerHTML = runs.map(r => {
+    let pace = '';
+    if (r.mi > 0 && r.min > 0) {
+      const ppm = r.min / r.mi;
+      const m = Math.floor(ppm), s = Math.round((ppm - m) * 60);
+      pace = ` · ${m}:${String(s).padStart(2,'0')}/mi`;
+    }
+    const d = new Date(r.date + 'T12:00:00');
+    const ds = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return `<div class="run-item">
+      <div class="run-dot">${typeEmoji[r.type]||'🏃'}</div>
+      <div class="run-info">
+        <div class="run-title">${r.type} — ${ds}</div>
+        <div class="run-meta">${r.min ? r.min + ' min' + pace : 'No time'}  </div>
+      </div>
+      <div class="run-dist">${parseFloat(r.mi).toFixed(1)} mi</div>
+      <button class="run-del" onclick="deleteRun(${r.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ─── HISTORY ─────────────────────────────────────────────────────────
+function renderHist() {
+  const runs = S.runs || [];
+  const el = document.getElementById('histList');
+  if (!runs.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">🏃</div><p>No runs yet.<br>Go to the Plan tab to log your first miles!</p></div>`;
+    return;
+  }
+
+  // Group by week
+  const byWeek = {};
+  runs.forEach(r => {
+    const key = r.week || 0;
+    if (!byWeek[key]) byWeek[key] = [];
+    byWeek[key].push(r);
+  });
+
+  const typeEmoji = { Easy:'🟢', Tempo:'🟡', 'Hill Run':'⛰️', 'Long Run':'🔵', Recovery:'🟣' };
+  const plan = getPlan();
+
+  let html = '';
+  Object.keys(byWeek).sort((a,b) => b-a).forEach(wk => {
+    const wkRuns = byWeek[wk];
+    const totalMi = wkRuns.reduce((a,r) => a + (parseFloat(r.mi)||0), 0);
+    const phase = plan?.weeks[wk-1]?.phase || '';
+    html += `<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-family:var(--font-d);font-weight:700">Week ${wk}</div>
+        <div style="font-size:12px;color:var(--muted)">${phase}</div>
+      </div>`;
+    wkRuns.forEach(r => {
+      let pace = '';
+      if (r.mi > 0 && r.min > 0) {
+        const ppm = r.min / r.mi;
+        const m = Math.floor(ppm), s = Math.round((ppm - m) * 60);
+        pace = ` · ${m}:${String(s).padStart(2,'0')}/mi`;
+      }
+      const d = new Date(r.date + 'T12:00:00');
+      const ds = d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      html += `<div class="run-item">
+        <div class="run-dot">${typeEmoji[r.type]||'🏃'}</div>
+        <div class="run-info">
+          <div class="run-title">${r.type} — ${ds}</div>
+          <div class="run-meta">${r.min ? r.min + ' min' + pace : 'No time'}</div>
+        </div>
+        <div class="run-dist">${parseFloat(r.mi).toFixed(1)} mi</div>
+        <button class="run-del" onclick="deleteRun(${r.id})">✕</button>
+      </div>`;
+    });
+    html += `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between;font-size:12px">
+      <span style="color:var(--muted)">${wkRuns.length} runs</span>
+      <span style="font-family:var(--font-d);font-weight:700;color:var(--accent)">${totalMi.toFixed(1)} mi total</span>
+    </div>`;
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────
+renderHome();
+</script>
+</body>
+</html>
